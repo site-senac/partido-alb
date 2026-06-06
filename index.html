@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALB - Aliança Liberal Brasileira</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -975,4 +975,169 @@
 
         window.addEventListener('scroll', () => {
             let current = '';
-            sections.forEach(section =>... (7 KB restante(s))
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // ========== CONTADOR ANIMADO ==========
+        function animateCounter(el) {
+            const target = parseInt(el.getAttribute('data-target'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                el.textContent = Math.floor(current).toLocaleString('pt-BR');
+            }, 16);
+        }
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        });
+
+        document.querySelectorAll('.stat-number').forEach(el => counterObserver.observe(el));
+
+        // ========== ANIMAÇÕES AO SCROLL ==========
+        const animateObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.proposal-card, .project-card, .news-card, .gallery-item').forEach(el => {
+            el.classList.add('animate-on-scroll');
+            animateObserver.observe(el);
+        });
+
+        // ========== LIGHTBOX DA GALERIA ==========
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const lightboxPrev = document.getElementById('lightboxPrev');
+        const lightboxNext = document.getElementById('lightboxNext');
+        let currentIndex = 0;
+        const galleryData = [];
+
+        galleryItems.forEach((item, index) => {
+            const img = item.querySelector('img');
+            const caption = item.querySelector('.gallery-overlay span');
+            galleryData.push({ src: img.src, caption: caption ? caption.textContent : '' });
+
+            item.addEventListener('click', () => {
+                currentIndex = index;
+                openLightbox(currentIndex);
+            });
+        });
+
+        function openLightbox(index) {
+            lightboxImg.src = galleryData[index].src;
+            lightboxCaption.textContent = galleryData[index].caption;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        lightboxClose.addEventListener('click', () => {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        lightboxPrev.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + galleryData.length) % galleryData.length;
+            openLightbox(currentIndex);
+        });
+
+        lightboxNext.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % galleryData.length;
+            openLightbox(currentIndex);
+        });
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') lightbox.classList.remove('active');
+            if (e.key === 'ArrowLeft') { currentIndex = (currentIndex - 1 + galleryData.length) % galleryData.length; openLightbox(currentIndex); }
+            if (e.key === 'ArrowRight') { currentIndex = (currentIndex + 1) % galleryData.length; openLightbox(currentIndex); }
+        });
+
+        // ========== FORMULÁRIO DE FILIAÇÃO ==========
+        document.getElementById('joinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.style.display = 'none';
+            document.getElementById('joinSuccess').style.display = 'flex';
+        });
+
+        // ========== PARTÍCULAS HERO ==========
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.cssText = `
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    width: ${Math.random() * 6 + 2}px;
+                    height: ${Math.random() * 6 + 2}px;
+                    animation-delay: ${Math.random() * 5}s;
+                    animation-duration: ${Math.random() * 10 + 5}s;
+                `;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ========== COOKIE BANNER ==========
+        const cookieBanner = document.getElementById('cookieBanner');
+        const acceptCookies = document.getElementById('acceptCookies');
+
+        if (!localStorage.getItem('albCookies')) {
+            setTimeout(() => cookieBanner.classList.add('visible'), 2000);
+        }
+
+        acceptCookies.addEventListener('click', () => {
+            localStorage.setItem('albCookies', 'true');
+            cookieBanner.classList.remove('visible');
+        });
+
+        // ========== PARALLAX SUAVE HERO ==========
+        window.addEventListener('scroll', () => {
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                const scrolled = window.scrollY;
+                hero.style.backgroundPositionY = scrolled * 0.4 + 'px';
+            }
+        });
+    </script>
+</body>
+</html>
